@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 01 - Tính BMI</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin-top: 50px; }
+        .container { 
+            max-width: 400px; 
+            margin: auto; 
+            padding: 20px; 
+            border: 1px solid #ccc; 
+            border-radius: 8px; 
+            background-color: #f9f9f9;
+        }
+        input { 
+            width: 100%; 
+            padding: 10px; 
+            margin: 10px 0; 
+            box-sizing: border-box; 
+        }
+        button { 
+            width: 100%; 
+            padding: 10px; 
+            background-color: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 16px;
+        }
+        button:hover { background-color: #0056b3; }
+        .result { 
+            margin-top: 20px; 
+            font-weight: bold; 
+            text-align: center; 
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2 style="text-align: center;">Tính Chỉ Số BMI</h2>
+        
+        <label for="inputCanNang">Cân nặng (kg):</label>
+        <input type="text" id="inputCanNang" placeholder="VD: 65">
+
+        <label for="inputChieuCao">Chiều cao (m):</label>
+        <input type="text" id="inputChieuCao" placeholder="VD: 1.7">
+
+        <button onclick="tinhBMI()">Tính toán</button>
+
+        <div class="result" id="hienThiKetQua"></div>
+    </div>
+
+    <script>
+        function tinhBMI() {
+            
+            let canNangStr = document.getElementById("inputCanNang").value;
+            let chieuCaoStr = document.getElementById("inputChieuCao").value;
+
+            
+            let canNang = Number(canNangStr);
+            let chieuCao = Number(chieuCaoStr);
+            let theKetQua = document.getElementById("hienThiKetQua");
+
+          
+            if (isNaN(canNang) || isNaN(chieuCao) || canNang <= 0 || chieuCao <= 0) {
+                theKetQua.innerHTML = "Vui lòng nhập số hợp lệ!";
+                theKetQua.style.color = "red";
+                return; 
+            }
+
+           
+            let bmi = canNang / (chieuCao * chieuCao);
+
+          
+            let phanLoai = "";
+            let mauSac = "";
+
+            if (bmi < 18.5) {
+                phanLoai = "Gầy";
+                mauSac = "#17a2b8";
+            } else if (bmi >= 18.5 && bmi < 25) {
+                phanLoai = "Bình thường";
+                mauSac = "#28a745"; 
+            } else if (bmi >= 25 && bmi < 30) {
+                phanLoai = "Thừa cân";
+                mauSac = "#ffc107"; 
+            } else {
+                phanLoai = "Béo phì";
+                mauSac = "#dc3545"; 
+            }
+
+           
+            theKetQua.innerHTML = "Chỉ số BMI: " + bmi.toFixed(2) + "<br>Phân loại: " + phanLoai;
+            theKetQua.style.color = mauSac;
+        }
+    </script>
+
+</body>
+</html>

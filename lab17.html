@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 17 - Giỏ Hàng jQuery</title>
+    
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; padding: 20px; }
+        .cart-container { max-width: 800px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; margin-top: 0; }
+        
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { padding: 15px; text-align: center; border-bottom: 1px solid #ddd; }
+        th { background-color: #007bff; color: white; }
+        td.product-name { text-align: left; font-weight: bold; }
+        
+        .qty-controls { display: flex; justify-content: center; align-items: center; gap: 5px; }
+        .qty-controls button { 
+            width: 30px; height: 30px; background-color: #6c757d; color: white; 
+            border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px;
+        }
+        .qty-controls button:hover { background-color: #5a6268; }
+        .qty-input { width: 40px; height: 26px; text-align: center; border: 1px solid #ccc; border-radius: 4px; font-weight: bold;}
+        
+        .total-section { text-align: right; font-size: 20px; margin-top: 20px; padding-top: 20px; border-top: 2px solid #007bff; }
+        .highlight-total { color: #dc3545; font-weight: bold; font-size: 24px; }
+    </style>
+</head>
+<body>
+
+    <div class="cart-container">
+        <h2>Giỏ Hàng Của Bạn</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th>Đơn giá</th>
+                    <th>Số lượng</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="cart-item">
+                    <td class="product-name">Bàn phím cơ DareU</td>
+                    <td class="unit-price" data-price="800000">800.000 đ</td>
+                    <td>
+                        <div class="qty-controls">
+                            <button class="btn-minus">-</button>
+                            <input type="text" class="qty-input" value="1" readonly>
+                            <button class="btn-plus">+</button>
+                        </div>
+                    </td>
+                    <td class="sub-total" data-sub="800000">800.000 đ</td>
+                </tr>
+
+                <tr class="cart-item">
+                    <td class="product-name">Chuột không dây Logitech</td>
+                    <td class="unit-price" data-price="350000">350.000 đ</td>
+                    <td>
+                        <div class="qty-controls">
+                            <button class="btn-minus">-</button>
+                            <input type="text" class="qty-input" value="2" readonly>
+                            <button class="btn-plus">+</button>
+                        </div>
+                    </td>
+                    <td class="sub-total" data-sub="700000">700.000 đ</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="total-section">
+            Tổng thanh toán: <span class="highlight-total" id="grandTotal">0 đ</span>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            function formatVND(number) {
+                return number.toLocaleString('vi-VN') + " đ";
+            }
+            function calculateGrandTotal() {
+                let total = 0;
+        
+                $(".sub-total").each(function() {
+                    let subVal = $(this).data("sub");
+                    total += parseInt(subVal);
+                });
+           
+                $("#grandTotal").text(formatVND(total));
+            }
+            calculateGrandTotal();
+            $(".btn-plus").click(function() {
+                let row = $(this).closest(".cart-item"); 
+                let inputQty = row.find(".qty-input");  
+                let price = row.find(".unit-price").data("price"); 
+                let subTotalCell = row.find(".sub-total"); 
+                let currentQty = parseInt(inputQty.val());
+                let newQty = currentQty + 1;
+                inputQty.val(newQty);
+                let newSubTotal = newQty * parseInt(price);
+                subTotalCell.text(formatVND(newSubTotal));
+                subTotalCell.data("sub", newSubTotal);
+                calculateGrandTotal();
+            });
+            $(".btn-minus").click(function() {
+                let row = $(this).closest(".cart-item"); 
+                let inputQty = row.find(".qty-input");   
+                let price = row.find(".unit-price").data("price"); 
+                let subTotalCell = row.find(".sub-total"); 
+                
+                let currentQty = parseInt(inputQty.val());
+                if (currentQty > 1) {
+                    let newQty = currentQty - 1;
+                    inputQty.val(newQty); 
+                    
+                    let newSubTotal = newQty * parseInt(price);
+                    
+                    subTotalCell.text(formatVND(newSubTotal));
+                    subTotalCell.data("sub", newSubTotal);
+                    
+                    calculateGrandTotal();
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 20 - Ajax POST</title>
+    
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; display: flex; gap: 20px; flex-wrap: wrap; }
+        
+        .form-section, .data-section { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); flex: 1; min-width: 300px; }
+        h2 { color: #333; margin-top: 0; font-size: 20px; border-bottom: 2px solid #007bff; padding-bottom: 10px;}
+        
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #555; }
+        input { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        input:focus { border-color: #007bff; outline: none; }
+        
+        button { width: 100%; padding: 10px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px; }
+        button:hover { background-color: #0056b3; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f8f9fa; }
+        
+        /* Cảnh báo và Thông báo */
+        .msg-box { padding: 10px; border-radius: 4px; margin-bottom: 15px; display: none; font-weight: bold; text-align: center; }
+        .msg-error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .msg-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="form-section">
+            <h2>Thêm Sinh Viên Mới</h2>
+            
+            <div id="formMessage" class="msg-box"></div>
+
+            <form id="addStudentForm">
+                <div class="form-group">
+                    <label for="txtName">Họ và Tên (*)</label>
+                    <input type="text" id="txtName" placeholder="Nhập họ tên...">
+                </div>
+                <div class="form-group">
+                    <label for="txtEmail">Email (*)</label>
+                    <input type="text" id="txtEmail" placeholder="Nhập email...">
+                </div>
+                <div class="form-group">
+                    <label for="txtClass">Lớp học (*)</label>
+                    <input type="text" id="txtClass" placeholder="Ví dụ: IT01...">
+                </div>
+                <button type="submit" id="btnSubmit">Lưu Dữ Liệu</button>
+            </form>
+        </div>
+
+        <div class="data-section">
+            <h2>Danh Sách Gần Đây</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Họ Tên</th>
+                        <th>Lớp</th>
+                    </tr>
+                </thead>
+                <tbody id="studentList">
+                    <tr><td colspan="3" style="text-align: center; color: #888;">Chưa có dữ liệu mới thêm.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            const API_URL = "https://66543b59303d58d601d3xxxx.mockapi.io/students";
+
+            $("#addStudentForm").on("submit", function(event) {
+                event.preventDefault();
+
+                let msgBox = $("#formMessage");
+                msgBox.hide().removeClass("msg-error msg-success"); 
+                let nameVal = $("#txtName").val().trim();
+                let emailVal = $("#txtEmail").val().trim();
+                let classVal = $("#txtClass").val().trim();
+
+                if (nameVal === "" || emailVal === "" || classVal === "") {
+                    msgBox.addClass("msg-error").text("Vui lòng nhập đầy đủ các trường bắt buộc (*).").fadeIn();
+                    return;
+                }
+                let newStudent = {
+                    name: nameVal,
+                    email: emailVal,
+                    class: classVal
+                };
+                $.ajax({
+                    url: API_URL,
+                    type: "POST", 
+                    contentType: "application/json",
+                    data: JSON.stringify(newStudent),
+                    
+                    beforeSend: function() {
+                        $("#btnSubmit").prop("disabled", true).text("Đang lưu...");
+                    },
+                    
+                    success: function(response) {
+                        msgBox.addClass("msg-success").text("Thêm mới thành công!").fadeIn();
+                        $("#addStudentForm")[0].reset();
+                        if ($("#studentList tr td").attr("colspan") == "3") {
+                            $("#studentList").empty();
+                        }
+
+                        let newRow = `
+                            <tr style="background-color: #e2f3f5;">
+                                <td><b>${response.id}</b></td>
+                                <td>${response.name}</td>
+                                <td>${response.class}</td>
+                            </tr>
+                        `;
+                        $("#studentList").prepend(newRow); 
+                        setTimeout(function() { msgBox.fadeOut(); }, 3000);
+                    },
+                    
+                    error: function(xhr, status, error) {
+                        msgBox.addClass("msg-error").text("Lỗi hệ thống: Không thể thêm dữ liệu.").fadeIn();
+                        console.error("Lỗi:", error);
+                    },
+                    
+                    complete: function() {
+                        $("#btnSubmit").prop("disabled", false).text("Lưu Dữ Liệu");
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

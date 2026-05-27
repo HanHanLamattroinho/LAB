@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 03 - Trò Chơi Đoán Số</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin-top: 30px; background-color: #f0f2f5; }
+        .container { 
+            max-width: 500px; 
+            margin: auto; 
+            padding: 25px; 
+            background-color: #fff; 
+            border-radius: 10px; 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h2 { text-align: center; color: #333; }
+        .form-group { margin-bottom: 15px; }
+        label { font-weight: bold; display: block; margin-bottom: 5px; }
+        select, input { 
+            width: 100%; 
+            padding: 10px; 
+            box-sizing: border-box; 
+            border: 1px solid #ccc; 
+            border-radius: 5px; 
+            font-size: 16px;
+        }
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            margin-top: 10px;
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .btn-primary { background-color: #007bff; }
+        .btn-primary:hover { background-color: #0056b3; }
+        .btn-success { background-color: #28a745; display: none; }
+        .btn-success:hover { background-color: #218838; }
+        .message { 
+            margin-top: 15px; 
+            padding: 15px; 
+            text-align: center; 
+            font-weight: bold; 
+            border-radius: 5px;
+            font-size: 18px;
+        }
+        .history-box {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Trò Chơi Dự Đoán Số Bí Mật</h2>
+        
+        <div class="form-group" id="khuVucCaiDat">
+            <label for="mucDoKho">Chọn mức độ khó:</label>
+            <select id="mucDoKho" onchange="khoiTaoTroChoi()">
+                <option value="10">Dễ (1 - 10, tối đa 3 lần đoán)</option>
+                <option value="100">Khó (1 - 100, tối đa 7 lần đoán)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label id="nhanNhapSo" for="soDuDoan">Nhập con số bạn đoán:</label>
+            <input type="number" id="soDuDoan" placeholder="Nhập số vào đây...">
+        </div>
+
+        <button class="btn-primary" id="btnKiemTra" onclick="kiemTraSo()">Kiểm Tra Kết Quả</button>
+        <button class="btn-success" id="btnChoiLai" onclick="khoiTaoTroChoi()">🔄 Chơi Lại Ván Mới</button>
+
+        <div class="message" id="hienThiThongBao">Hãy chọn mức độ và bắt đầu đoán!</div>
+        
+        <div class="history-box" id="khuVucLichSu">
+            <strong>Lịch sử đoán:</strong> <span id="lichSuDoan">Chưa có</span><br>
+            <strong>Số lượt còn lại:</strong> <span id="luotConLai"></span>
+        </div>
+    </div>
+
+    <script>
+    
+        let soBiMat = 0;
+        let soLanDoan = 0;
+        let gioiHanDoan = 0;
+        let lichSu = [];
+        let troChoiKetThuc = false;
+
+        function khoiTaoTroChoi() {
+            let mucDo = Number(document.getElementById("mucDoKho").value);
+            
+            soBiMat = Math.floor(Math.random() * mucDo) + 1;
+
+            gioiHanDoan = (mucDo === 10) ? 3 : 7;
+  
+            soLanDoan = 0;
+            lichSu = [];
+            troChoiKetThuc = false;
+
+            document.getElementById("soDuDoan").value = "";
+            document.getElementById("soDuDoan").disabled = false;
+            document.getElementById("btnKiemTra").style.display = "block";
+            document.getElementById("btnChoiLai").style.display = "none";
+            document.getElementById("nhanNhapSo").innerText = "Nhập con số bạn đoán (1 - " + mucDo + "):";
+            
+            capNhatGiaoDien(
+                "Đã tạo số bí mật mới! Mời bạn dự đoán.", 
+                "#e2e3e5", 
+                "#383d41"
+            );
+            capNhatLichSu();
+        }
+
+        if (troChoiKetThuc) return;
+
+            let inputVal = document.getElementById("soDuDoan").value;
+            let soNguoiDung = Number(inputVal);
+
+            if (inputVal === "" || isNaN(soNguoiDung) || soNguoiDung < 1) {
+                capNhatGiaoDien("Vui lòng nhập một số hợp lệ!", "#f8d7da", "#721c24");
+                return;
+            }
+
+            soLanDoan++;
+            lichSu.push(soNguoiDung);
+
+            if (soNguoiDung === soBiMat) {
+                capNhatGiaoDien(
+                    "🎉 CHÍNH XÁC! Số bí mật là " + soBiMat + ". Bạn đã đoán đúng sau " + soLanDoan + " lượt.", 
+                    "#d4edda", 
+                    "#155724"
+                );
+                ketThucTroChoi();
+            } else {
+                let luotConLai = gioiHanDoan - soLanDoan;
+                
+                if (luotConLai === 0) {
+                    capNhatGiaoDien(
+                        "😢 RẤT TIẾC! Bạn đã hết lượt. Số bí mật là " + soBiMat + ".", 
+                        "#f8d7da", 
+                        "#721c24"
+                    );
+                    ketThucTroChoi();
+                } else {
+                    let goiY = (soNguoiDung < soBiMat) ? "LỚN HƠN" : "NHỎ HƠN";
+                    capNhatGiaoDien(
+                        "Sai rồi! Số bí mật <b>" + goiY + "</b> " + soNguoiDung + ".", 
+                        "#fff3cd", 
+                        "#856404"
+                    );
+                }
+            }
+        
+            document.getElementById("soDuDoan").value = "";
+            document.getElementById("soDuDoan").focus();
+            capNhatLichSu();
+
+        function capNhatGiaoDien(noiDung, mauNen, mauChu) {
+            let theThongBao = document.getElementById("hienThiThongBao");
+            theThongBao.innerHTML = noiDung;
+            theThongBao.style.backgroundColor = mauNen;
+            theThongBao.style.color = mauChu;
+        }
+
+        function capNhatLichSu() {
+            let chuoiLichSu = lichSu.length > 0 ? lichSu.join(" ➔ ") : "Chưa có";
+            document.getElementById("lichSuDoan").innerText = chuoiLichSu;
+            document.getElementById("luotConLai").innerText = (gioiHanDoan - soLanDoan);
+        }
+
+        function ketThucTroChoi() {
+            troChoiKetThuc = true;
+            document.getElementById("soDuDoan").disabled = true;
+            document.getElementById("btnKiemTra").style.display = "none";
+            document.getElementById("btnChoiLai").style.display = "block";
+        }
+
+        window.onload = khoiTaoTroChoi;
+    </script>
+</body>
+</html>

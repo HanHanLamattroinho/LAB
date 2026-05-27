@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNU IT - Hội Thảo Công Nghệ 2026</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        .carousel-item {
+            height: 80vh;
+            min-height: 400px;
+            background-color: #212529;
+            color: white;
+            position: relative;
+        }
+        .carousel-caption {
+            bottom: 30%;
+            z-index: 2;
+        }
+        .carousel-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        section {
+            padding: 80px 0;
+        }
+    </style>
+</head>
+<body data-bs-spy="scroll" data-bs-target="#mainNavbar">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow" id="mainNavbar">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="#">DNU IT FEST</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto fw-semibold">
+                    <li class="nav-item"><a class="nav-link" href="#hero">Trang chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#highlights">Điểm nổi bật</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#schedule">Lịch trình</a></li>
+                    <li class="nav-item"><a class="nav-link btn btn-primary text-white ms-2 px-3" href="#register">Đăng ký ngay</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header id="hero" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <div class="carousel-overlay"></div>
+                <img src="https://placehold.co/1920x1080/2c3e50/ffffff?text=Tech+Fest+2026" class="d-block w-100 h-100" style="object-fit: cover;" alt="Banner 1">
+                <div class="carousel-caption d-none d-md-block text-center">
+                    <h1 class="display-3 fw-bold text-uppercase mb-3">Ngày Hội Công Nghệ IT</h1>
+                    <p class="lead mb-4">Sự kiện công nghệ lớn nhất năm dành riêng cho sinh viên Khoa Công nghệ thông tin - Đại học Đại Nam.</p>
+                    <a href="#register" class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm">Giữ Chỗ Ngay</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="highlights" class="bg-light">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold text-uppercase">Điểm Nổi Bật</h2>
+                <div class="mx-auto bg-primary" style="height: 3px; width: 60px;"></div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-12 col-md-4">
+                    <div class="card h-100 border-0 shadow-sm text-center p-4">
+                        <div class="card-body">
+                            <h3 class="card-title text-primary mb-3">🚀</h3>
+                            <h4 class="fw-bold">Khám phá AI</h4>
+                            <p class="text-muted">Cập nhật các xu hướng Trí tuệ nhân tạo mới nhất và cách ứng dụng vào các dự án phần mềm thực tế.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card h-100 border-0 shadow-sm text-center p-4">
+                        <div class="card-body">
+                            <h3 class="card-title text-success mb-3">💻</h3>
+                            <h4 class="fw-bold">Thử thách Code</h4>
+                            <p class="text-muted">Tham gia giải đấu lập trình C++ và thuật toán với giải thưởng hấp dẫn dành cho sinh viên.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card h-100 border-0 shadow-sm text-center p-4">
+                        <div class="card-body">
+                            <h3 class="card-title text-danger mb-3">🤝</h3>
+                            <h4 class="fw-bold">Giao lưu Doanh nghiệp</h4>
+                            <p class="text-muted">Gặp gỡ trực tiếp các nhà tuyển dụng hàng đầu và tìm hiểu cơ hội thực tập ngay từ năm 2, năm 3.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="schedule">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold text-uppercase">Lịch Trình Chi Tiết</h2>
+                <div class="mx-auto bg-primary" style="height: 3px; width: 60px;"></div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="accordion shadow-sm" id="scheduleAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                    08:00 - 09:00 | Check-in & Khai mạc sự kiện
+                                </button>
+                            </h2>
+                            <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#scheduleAccordion">
+                                <div class="accordion-body text-muted">
+                                    Đón tiếp sinh viên, phát vật phẩm kỷ niệm (swag) và lời phát biểu khai mạc từ Trưởng khoa.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                    09:15 - 11:00 | Talkshow: Tương lai của AI trong kỹ thuật phần mềm
+                                </button>
+                            </h2>
+                            <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#scheduleAccordion">
+                                <div class="accordion-body text-muted">
+                                    Thảo luận chuyên sâu với các kỹ sư AI đến từ Google và các tập đoàn công nghệ lớn.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                    13:30 - 16:00 | Vòng chung kết C++ Coding Challenge
+                                </button>
+                            </h2>
+                            <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#scheduleAccordion">
+                                <div class="accordion-body text-muted">
+                                    Cuộc tranh tài nảy lửa giữa các lập trình viên xuất sắc nhất. Trao giải và bế mạc chương trình.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="register" class="bg-dark text-white">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-6">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold text-uppercase text-primary">Đăng Ký Tham Gia</h2>
+                        <p>Số lượng chỗ ngồi có hạn. Hãy điền thông tin của bạn bên dưới.</p>
+                    </div>
+
+                    <form class="bg-white text-dark p-4 rounded-4 shadow" onsubmit="event.preventDefault(); var myModal = new bootstrap.Modal(document.getElementById('successModal')); myModal.show();">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Họ và Tên</label>
+                            <input type="text" class="form-control" required placeholder="Nhập họ và tên...">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Email sinh viên</label>
+                            <input type="email" class="form-control" required placeholder="sv...@dainam.edu.vn">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Lớp hành chính</label>
+                            <input type="text" class="form-control" required placeholder="Ví dụ: IT01...">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold fs-5 rounded-3">GỬI ĐĂNG KÝ</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-black text-center text-secondary py-4">
+        <div class="container">
+            <p class="mb-0">&copy; 2026 Khoa Công nghệ thông tin - Đại học Đại Nam. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="modal-body">
+                    <h1 class="text-success mb-3">🎉</h1>
+                    <h4 class="fw-bold text-dark">Đăng ký thành công!</h4>
+                    <p class="text-muted">Cảm ơn bạn đã đăng ký tham gia sự kiện. Vé điện tử sẽ được gửi về email của bạn trong ít phút nữa.</p>
+                    <button type="button" class="btn btn-outline-success px-5 rounded-pill mt-3" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

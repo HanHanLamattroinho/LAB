@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 02 - Tính Toán Khuyến Mãi</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin-top: 30px; }
+        .container { 
+            max-width: 450px; 
+            margin: auto; 
+            padding: 20px; 
+            border: 1px solid #ccc; 
+            border-radius: 8px; 
+            background-color: #f4f7f6;
+        }
+        .form-group { margin-bottom: 15px; }
+        label { font-weight: bold; display: block; margin-bottom: 5px; }
+        input, select { 
+            width: 100%; 
+            padding: 10px; 
+            box-sizing: border-box; 
+            border: 1px solid #aaa;
+            border-radius: 4px;
+        }
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            background-color: #28a745; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 16px;
+            font-weight: bold;
+        }
+        button:hover { background-color: #218838; }
+        .result-box { 
+            margin-top: 20px; 
+            padding: 15px;
+            background-color: #fff;
+            border-left: 5px solid #28a745;
+            display: none; 
+        }
+        .result-line { margin-bottom: 8px; font-size: 15px;}
+        .highlight { font-weight: bold; color: #dc3545; font-size: 18px;}
+        .freeship { color: #007bff; font-weight: bold; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2 style="text-align: center;">Hệ Thống Tính Tiền Đơn Hàng</h2>
+        
+        <div class="form-group">
+            <label for="giaTriDonHang">Giá trị đơn hàng (VNĐ):</label>
+            <input type="number" id="giaTriDonHang" placeholder="VD: 1500000" min="0">
+        </div>
+
+        <div class="form-group">
+            <label for="hangThanhVien">Hạng thành viên:</label>
+            <select id="hangThanhVien">
+                <option value="dong">Đồng (Không ưu đãi thêm)</option>
+                <option value="bac">Bạc (Giảm thêm 2%)</option>
+                <option value="vang">Vàng (Giảm thêm 5%)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="maGiamGia">Mã giảm giá (Yêu cầu mở rộng):</label>
+            <input type="text" id="maGiamGia" placeholder="Nhập 'GIAM50K' để thử">
+        </div>
+
+        <button onclick="xuLyThanhToan()">Tính Tổng Thanh Toán</button>
+
+        <div class="result-box" id="khuVucKetQua">
+            <div class="result-line">Tiền gốc: <b id="outTienGoc"></b></div>
+            <div class="result-line">Tỷ lệ giảm giá: <b id="outTyLe"></b></div>
+            <div class="result-line">Số tiền được giảm: <b id="outTienGiam"></b></div>
+            <div class="result-line">Khuyến mãi khác: <span id="outKhuyenMaiKhac">Không có</span></div>
+            <hr>
+            <div class="result-line">Tổng thanh toán: <span class="highlight" id="outTongTien"></span></div>
+            <div class="result-line" id="outFreeship"></div>
+        </div>
+    </div>
+
+    <script>
+        function formatVND(soTien) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(soTien);
+        }
+
+        function tinhToanKhuyenMai(giaTri, hang, maGiam) {
+            let phanTramGiam = 0;
+
+            if (giaTri >= 1000000) {
+                phanTramGiam = 10;
+            } else if (giaTri >= 500000) {
+                phanTramGiam = 5;
+            } else {
+                phanTramGiam = 0;
+            }
+            if (hang === "bac") {
+                phanTramGiam += 2;
+            } else if (hang === "vang") {
+                phanTramGiam += 5;
+            }
+
+            let tienGiamTheoPhanTram = giaTri * (phanTramGiam / 100);
+  
+            let giamTruTrucTiep = 0;
+            let thongBaoMa = "Không có";
+            if (maGiam === "GIAM50K") {
+                giamTruTrucTiep = 50000;
+                thongBaoMa = "- 50.000 đ (Mã GIAM50K)";
+            }
+
+            let tongTienGiam = tienGiamTheoPhanTram + giamTruTrucTiep;
+            if (tongTienGiam > giaTri) {
+                tongTienGiam = giaTri;
+            }
+
+            let tienThanhToan = giaTri - tongTienGiam;
+
+            return {
+                tyLe: phanTramGiam,
+                tienGiam: tongTienGiam,
+                thanhToan: tienThanhToan,
+                thongBaoKhuyenMai: thongBaoMa
+            };
+        }
+
+    
+        function xuLyThanhToan() {
+           
+            let inputGiaTri = document.getElementById("giaTriDonHang").value;
+            let giaTri = Number(inputGiaTri);
+            let hangThanhVien = document.getElementById("hangThanhVien").value;
+            let maGiamGia = document.getElementById("maGiamGia").value.trim().toUpperCase();
+
+            // Validate dữ liệu form
+            if (inputGiaTri === "" || isNaN(giaTri) || giaTri < 0) {
+                alert("Vui lòng nhập giá trị đơn hàng hợp lệ (số dương)!");
+                return;
+            }
+
+            let ketQua = tinhToanKhuyenMai(giaTri, hangThanhVien, maGiamGia);
+            document.getElementById("outTienGoc").innerText = formatVND(giaTri);
+            document.getElementById("outTyLe").innerText = ketQua.tyLe + "%";
+            document.getElementById("outTienGiam").innerText = formatVND(ketQua.tienGiam);
+            document.getElementById("outKhuyenMaiKhac").innerText = ketQua.thongBaoKhuyenMai;
+            document.getElementById("outTongTien").innerText = formatVND(ketQua.thanhToan);
+
+            let theFreeship = document.getElementById("outFreeship");
+            if (ketQua.thanhToan >= 2000000) {
+                theFreeship.innerHTML = "🎉 Tuyệt vời! Đơn hàng của bạn được <span class='freeship'>Miễn phí vận chuyển</span>";
+            } else {
+                theFreeship.innerHTML = ""; 
+            }
+            document.getElementById("khuVucKetQua").style.display = "block";
+        }
+    </script>
+</body>
+</html>

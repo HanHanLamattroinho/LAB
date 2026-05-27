@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 06 - Callback Xử Lý Đơn Hàng</title>
+    <style>
+        body { font-family: 'Consolas', monospace; background-color: #282c34; color: #abb2bf; margin: 30px; }
+        .container { max-width: 800px; margin: auto; }
+        h2 { color: #61afef; text-align: center; font-family: Arial, sans-serif; }
+        .btn-group { display: flex; gap: 15px; justify-content: center; margin-bottom: 20px; }
+        button {
+            padding: 12px 20px; font-size: 16px; cursor: pointer;
+            background-color: #98c379; color: #282c34; border: none;
+            border-radius: 5px; font-weight: bold; font-family: Arial, sans-serif;
+        }
+        button:hover { background-color: #7cb653; }
+        .btn-scenario2 { background-color: #e5c07b; }
+        .btn-scenario2:hover { background-color: #d1a95e; }
+     
+        .log-screen {
+            background-color: #1e2227; padding: 20px; border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5); min-height: 300px;
+            border: 1px solid #4b5263;
+        }
+        .log-line { margin-bottom: 8px; line-height: 1.5; font-size: 15px; }
+        .step { color: #c678dd; font-weight: bold; }
+        .data { color: #d19a66; }
+        .success { color: #98c379; font-weight: bold; font-size: 18px; margin-top: 15px; border-top: 1px dashed #5c6370; padding-top: 15px;}
+        .highlight { color: #e06c75; font-weight: bold;}
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Mô Phỏng Xử Lý Đơn Hàng (Callback)</h2>
+        
+        <div class="btn-group">
+            <button onclick="chayKichBan1()">▶ Chạy Tình Huống 1 (Đơn to, Có mã giảm)</button>
+            <button class="btn-scenario2" onclick="chayKichBan2()">▶ Chạy Tình Huống 2 (Đơn nhỏ, Không mã)</button>
+        </div>
+
+        <div class="log-screen" id="manHinhLog">
+            <div class="log-line">Sẵn sàng chờ lệnh hệ thống...</div>
+        </div>
+    </div>
+
+    <script>
+    
+        const formatVND = (soTien) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(soTien);
+  
+        function inLog(buoc, noiDung, isFinal = false) {
+            let logScreen = document.getElementById("manHinhLog");
+            let div = document.createElement("div");
+            div.className = isFinal ? "log-line success" : "log-line";
+            
+            if (isFinal) {
+                div.innerHTML = `✅ [HOÀN TẤT] ${noiDung}`;
+            } else {
+                div.innerHTML = `<span class="step">[${buoc}]</span> ${noiDung}`;
+            }
+            logScreen.appendChild(div);
+        }
+
+        function xoaLog() { document.getElementById("manHinhLog").innerHTML = ""; }
+
+        function buoc1_TinhTienGoc(donHang, callback) {
+            inLog("Bước 1", "Đang tính tiền gốc từ giỏ hàng...");
+          
+            let tienGoc = donHang.danhSach.reduce((tong, sp) => tong + (sp.gia * sp.soLuong), 0);
+            
+            inLog("Bước 1", `Đã tính xong tiền gốc: <span class="data">${formatVND(tienGoc)}</span>`);
+         
+            callback(tienGoc); 
+        }
+
+        function buoc2_TinhThue(tienGoc, callback) {
+            inLog("Bước 2", "Đang áp dụng thuế VAT (10%)...");
+            
+            let thueVAT = tienGoc * 0.1;
+            let tienSauThue = tienGoc + thueVAT;
+            
+            inLog("Bước 2", `Cộng VAT ${formatVND(thueVAT)}. Tiền sau thuế: <span class="data">${formatVND(tienSauThue)}</span>`);
+            
+            callback(tienSauThue);
+        }
+
+        function buoc3_ApDungGiamGia(tienHienTai, maGiamGia, callback) {
+            inLog("Bước 3", `Kiểm tra mã khuyến mãi: <span class="highlight">${maGiamGia || "Không có"}</span>...`);
+            
+            let tienSauGiam = tienHienTai;
+            if (maGiamGia === "SALE20") {
+                let mucGiam = tienHienTai * 0.2; 
+                tienSauGiam = tienHienTai - mucGiam;
+                inLog("Bước 3", `Mã hợp lệ! Giảm 20% (-${formatVND(mucGiam)}). Còn lại: <span class="data">${formatVND(tienSauGiam)}</span>`);
+            } else {
+                inLog("Bước 3", "Không có mã giảm giá hợp lệ được áp dụng.");
+            }
+
+            callback(tienSauGiam);
+        }
+
+        function buoc4_TinhPhiVanChuyen(tienHienTai, callback) {
+            inLog("Bước 4", "Đang tính toán phí vận chuyển...");
+            
+            let phiVanChuyen = 0;
+            if (tienHienTai >= 2000000) {
+                inLog("Bước 4", `Đơn hàng đủ điều kiện: <span class="highlight">MIỄN PHÍ VẬN CHUYỂN (Freeship)</span>`);
+            } else {
+                phiVanChuyen = 50000;
+                inLog("Bước 4", `Đơn hàng dưới 2 triệu. Phí ship: <span class="data">${formatVND(phiVanChuyen)}</span>`);
+            }
+
+            let tongThanhToan = tienHienTai + phiVanChuyen;
+            callback(tongThanhToan);
+        }
+
+        function xuLyDonHang(donHang) {
+            inLog("HỆ THỐNG", `Bắt đầu xử lý đơn hàng của: <span class="data">${donHang.khachHang}</span>`);
+    
+            buoc1_TinhTienGoc(donHang, function(tienGoc) {
+                
+                buoc2_TinhThue(tienGoc, function(tienSauThue) {
+                    
+                    buoc3_ApDungGiamGia(tienSauThue, donHang.maGiamGia, function(tienSauGiam) {
+                        
+                        buoc4_TinhPhiVanChuyen(tienSauGiam, function(tongTienCuoiCung) {
+                            
+                            inLog("KẾT QUẢ", `TỔNG SỐ TIỀN KHÁCH HÀNG CẦN THANH TOÁN LÀ: ${formatVND(tongTienCuoiCung)}`, true);
+                            
+                        });
+                    });
+                });
+            });
+        }
+
+        function chayKichBan1() {
+            xoaLog();
+            let donHang1 = {
+                khachHang: "Nguyễn Văn A",
+                maGiamGia: "SALE20",
+                danhSach: [
+                    { ten: "Mainboard Asus", gia: 3500000, soLuong: 1 },
+                    { ten: "RAM 16GB", gia: 1200000, soLuong: 2 }
+                ]
+            };
+            xuLyDonHang(donHang1);
+        }
+
+        function chayKichBan2() {
+            xoaLog();
+            let donHang2 = {
+                khachHang: "Trần Thị B",
+                maGiamGia: "",
+                danhSach: [
+                    { ten: "Chuột Fuhlen", gia: 250000, soLuong: 1 },
+                    { ten: "Lót chuột", gia: 50000, soLuong: 3 }
+                ]
+            };
+            xuLyDonHang(donHang2);
+        }
+
+    </script>
+</body>
+</html>

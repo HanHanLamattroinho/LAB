@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 11 - Tra cứu theo ID</title>
+    <style>
+        .result-box { margin-top: 20px; padding: 15px; border: 1px solid #ccc; border-radius: 8px; }
+        .error { color: #d9534f; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2>Tra cứu thông tin theo ID</h2>
+    <input type="text" id="inputId" placeholder="Nhập ID (ví dụ: 1)">
+    <button onclick="traCuu()">Tra cứu</button>
+    <button onclick="xoaKetQua()">Xóa</button>
+
+    <div id="resultArea" class="result-box" style="display:none;"></div>
+
+    <script>
+        const BASE_URL = 'https://66543b59303d58d601d3xxxx.mockapi.io/users';
+
+        async function traCuu() {
+            const id = document.getElementById('inputId').value.trim();
+            const resultArea = document.getElementById('resultArea');
+            
+            if (!id) {
+                alert("Vui lòng nhập ID!");
+                return;
+            }
+
+            resultArea.style.display = 'block';
+            resultArea.innerHTML = 'Đang tra cứu...';
+
+            try {
+                const response = await fetch(`${BASE_URL}/${id}`);
+                
+                if (response.status === 404) {
+                    resultArea.innerHTML = `<p class="error">Không tìm thấy đối tượng với ID: ${id}</p>`;
+                    return;
+                }
+                
+                const user = await response.json();
+                resultArea.innerHTML = `
+                    <h3>Chi tiết đối tượng</h3>
+                    <p><strong>Tên:</strong> ${user.name}</p>
+                    <p><strong>Email:</strong> ${user.email}</p>
+                    <p><strong>ID:</strong> ${user.id}</p>
+                `;
+            } catch (error) {
+                resultArea.innerHTML = `<p class="error">Lỗi kết nối server!</p>`;
+            }
+        }
+
+        function xoaKetQua() {
+            document.getElementById('resultArea').style.display = 'none';
+            document.getElementById('inputId').value = '';
+        }
+    </script>
+</body>
+</html>

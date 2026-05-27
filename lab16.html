@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 16 - Bộ Đếm Tương Tác jQuery</title>
+    
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background-color: #f8f9fa; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+        .counter-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 320px;
+        }
+        h2 { margin-top: 0; color: #333; font-size: 22px; }
+        #giaTriDem {
+            font-size: 80px;
+            font-weight: bold;
+            margin: 20px 0;
+            transition: color 0.3s ease; 
+            color: #343a40; 
+        }
+
+        .btn-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+        
+        button {
+            padding: 10px 15px; font-size: 16px; font-weight: bold;
+            border: none; border-radius: 5px; cursor: pointer; color: white;
+        }
+        button:hover { opacity: 0.8; }
+        button:active { transform: scale(0.95); }
+
+        .btn-decrease { background-color: #dc3545; }
+        .btn-reset { background-color: #6c757d; }
+        .btn-increase { background-color: #28a745; }
+        .btn-step { background-color: #17a2b8; width: 100%; margin-top: 5px;}
+    </style>
+</head>
+<body>
+
+    <div class="counter-container">
+        <h2>Bộ Đếm jQuery</h2>
+        
+        <div id="giaTriDem">0</div>
+        
+        <div class="btn-group">
+            <button class="btn-decrease" id="btnGiam">-1</button>
+            <button class="btn-reset" id="btnDatLai">Reset</button>
+            <button class="btn-increase" id="btnTang">+1</button>
+            
+            <button class="btn-step" id="btnTang10">Tăng nhanh +10</button>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            let soDem = 0;
+            function capNhatGiaoDien() {
+                $("#giaTriDem").text(soDem);
+                if (soDem > 0) {
+                    $("#giaTriDem").css("color", "#28a745"); 
+                } else if (soDem < 0) {
+                    $("#giaTriDem").css("color", "#dc3545"); 
+                } else {
+                    $("#giaTriDem").css("color", "#343a40"); 
+                }
+            }
+            $("#btnTang").click(function() {
+                soDem++;
+                capNhatGiaoDien();
+            });
+
+            $("#btnGiam").click(function() {
+                soDem--;
+                capNhatGiaoDien();
+            });
+
+            $("#btnDatLai").click(function() {
+                soDem = 0;
+                capNhatGiaoDien();
+            });
+
+            $("#btnTang10").click(function() {
+                soDem += 10;
+                capNhatGiaoDien();
+            });
+
+        });
+    </script>
+</body>
+</html>

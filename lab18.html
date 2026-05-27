@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 18 - Quản Lý Thành Viên jQuery</title>
+    
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; padding: 20px; display: flex; justify-content: center; }
+        .app-container { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 600px; }
+        h2 { text-align: center; color: #333; margin-top: 0; margin-bottom: 20px; }
+        
+        .control-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input[type="text"] { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 15px; }
+        button { padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: white; font-size: 14px; }
+        button:hover { opacity: 0.8; }
+        
+        .btn-add { background-color: #007bff; }
+        .btn-edit { background-color: #ffc107; color: #333; }
+        .btn-save { background-color: #28a745; }
+        .btn-delete { background-color: #dc3545; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f1f3f5; color: #495057; }
+        td.col-stt { width: 50px; text-align: center; font-weight: bold; }
+        td.col-action { width: 140px; text-align: center; }
+        
+        .edit-input { width: 90%; padding: 6px; font-size: 14px; border: 1px solid #007bff; border-radius: 4px; }
+        .search-box { margin-bottom: 20px; background: #e9ecef; padding: 15px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h2>Quản Lý Thành Viên (jQuery CRUD)</h2>
+        
+        <div class="search-box">
+            <input type="text" id="txtSearch" placeholder="🔍 Nhập tên để tìm kiếm nhanh...">
+        </div>
+
+        <div class="control-group">
+            <input type="text" id="txtTenThanhVien" placeholder="Nhập tên thành viên mới...">
+            <button class="btn-add" id="btnThem">Thêm mới</button>
+        </div>
+
+        <table id="bangThanhVien">
+            <thead>
+                <tr>
+                    <th class="col-stt">STT</th>
+                    <th>Tên Thành Viên</th>
+                    <th class="col-action">Hành Động</th>
+                </tr>
+            </thead>
+            <tbody id="danhSach">
+                <tr class="member-row">
+                    <td class="col-stt">1</td>
+                    <td class="col-name"><span class="name-text">Nguyễn Văn A</span></td>
+                    <td class="col-action">
+                        <button class="btn-edit">Sửa</button>
+                        <button class="btn-delete">Xóa</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            
+            // Hàm hỗ trợ (Yêu cầu mở rộng): Đánh lại số thứ tự tự động
+            function capNhatSoThuTu() {
+                $("#danhSach .member-row").each(function(index) {
+                    // index bắt đầu từ 0, nên STT = index + 1
+                    $(this).find(".col-stt").text(index + 1);
+                });
+            }
+
+            // 1. CHỨC NĂNG THÊM MỚI (Append)
+            $("#btnThem").click(function() {
+                let ten = $("#txtTenThanhVien").val().trim();
+                
+                if (ten === "") {
+                    alert("Vui lòng nhập tên thành viên!");
+                    return;
+                }
+
+                // Khởi tạo một chuỗi HTML chứa cấu trúc của 1 hàng (tr)
+                let rowHtml = `
+                    <tr class="member-row">
+                        <td class="col-stt"></td>
+                        <td class="col-name"><span class="name-text">${ten}</span></td>
+                        <td class="col-action">
+                            <button class="btn-edit">Sửa</button>
+                            <button class="btn-delete">Xóa</button>
+                        </td>
+                    </tr>
+                `;
+
+                // Chèn hàng mới vào cuối danh sách
+                $("#danhSach").append(rowHtml);
+                
+                // Xóa rỗng ô nhập và cập nhật lại STT
+                $("#txtTenThanhVien").val("");
+                capNhatSoThuTu();
+            });
+
+            // --- LƯU Ý QUAN TRỌNG: EVENT DELEGATION ---
+            // Vì các hàng mới được sinh ra bằng mã JS sau khi trang đã load, 
+            // ta phải dùng $(document).on('click', 'tên_class', function() {...}) 
+            // gắn sự kiện thông qua thẻ tbody (#danhSach) đã tồn tại từ đầu.
+
+            // 2. CHỨC NĂNG XÓA (Remove & Closest)
+            $("#danhSach").on("click", ".btn-delete", function() {
+                if (confirm("Bạn có chắc chắn muốn xóa thành viên này?")) {
+                    // Tìm thẻ <tr> bọc ngoài cùng của nút Xóa vừa bấm và gỡ bỏ nó
+                    $(this).closest("tr").remove();
+                    capNhatSoThuTu(); // Đánh lại STT sau khi xóa
+                }
+            });
+
+            // 3. CHỨC NĂNG BẬT CHẾ ĐỘ SỬA
+            $("#danhSach").on("click", ".btn-edit", function() {
+                let row = $(this).closest("tr");
+                let nameCell = row.find(".col-name");
+                let currentName = nameCell.find(".name-text").text();
+
+                // Đổi thẻ span thành ô input để gõ chữ
+                nameCell.html(`<input type="text" class="edit-input" value="${currentName}">`);
+
+                // Đổi nút Sửa thành nút Lưu
+                $(this).removeClass("btn-edit").addClass("btn-save").text("Lưu");
+            });
+            $("#danhSach").on("click", ".btn-save", function() {
+                let row = $(this).closest("tr");
+                let nameCell = row.find(".col-name");
+                // Lấy giá trị mới từ ô input
+                let newName = nameCell.find(".edit-input").val().trim();
+
+                if (newName === "") {
+                    alert("Tên không được để trống!");
+                    return;
+                }
+                nameCell.html(`<span class="name-text">${newName}</span>`);
+                $(this).removeClass("btn-save").addClass("btn-edit").text("Sửa");
+            });
+
+            $("#txtSearch").on("keyup", function() {
+                let tuKhoa = $(this).val().toLowerCase();
+                $("#danhSach .member-row").each(function() {
+                    // Lấy tên thành viên của hàng đang xét
+                    let ten = $(this).find(".name-text").text().toLowerCase();
+                    if (ten.indexOf(tuKhoa) > -1) {
+                        $(this).show();
+                    } else {
+                        $(this).hide();
+                    }
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>

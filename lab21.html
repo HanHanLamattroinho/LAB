@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 21 - CRUD Hoàn Chỉnh (jQuery Ajax)</title>
+    
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; display: flex; gap: 25px; flex-wrap: wrap; }
+        
+        .panel { background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .form-panel { flex: 1; min-width: 300px; max-width: 400px; }
+        .data-panel { flex: 2; min-width: 400px; }
+        
+        h2 { color: #333; margin-top: 0; font-size: 22px; border-bottom: 2px solid #007bff; padding-bottom: 10px; margin-bottom: 20px;}
+        
+        /* Form Styles */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #555; }
+        input[type="text"], input[type="email"] { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        input:focus { border-color: #007bff; outline: none; }
+        
+        .btn-group-form { display: flex; gap: 10px; }
+        button { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; transition: 0.2s; }
+        button:hover { opacity: 0.8; }
+        
+        .btn-primary { background-color: #007bff; flex: 2; }
+        .btn-secondary { background-color: #6c757d; flex: 1; }
+        .btn-edit { background-color: #ffc107; color: #333; padding: 6px 12px; margin-right: 5px;}
+        .btn-delete { background-color: #dc3545; padding: 6px 12px; }
+        
+        /* Table Styles */
+        .search-box { margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f8f9fa; color: #333; }
+        tr:hover { background-color: #f1f3f5; }
+        
+        #loading { text-align: center; color: #007bff; font-weight: bold; display: none; padding: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="panel form-panel">
+            <h2 id="formTitle">Thêm Mới Sinh Viên</h2>
+            
+            <form id="crudForm">
+                <input type="hidden" id="studentId" value="">
+                
+                <div class="form-group">
+                    <label for="name">Họ và Tên (*)</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email (*)</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="className">Lớp học (*)</label>
+                    <input type="text" id="className" required>
+                </div>
+                
+                <div class="btn-group-form">
+                    <button type="submit" class="btn-primary" id="btnSave">Lưu Dữ Liệu</button>
+                    <button type="button" class="btn-secondary" id="btnCancel">Hủy</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="panel data-panel">
+            <h2>Danh Sách Sinh Viên</h2>
+            
+            <div class="search-box">
+                <input type="text" id="txtSearch" placeholder="🔍 Gõ để tìm kiếm theo tên...">
+            </div>
+
+            <div id="loading">⏳ Đang xử lý dữ liệu...</div>
+
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Họ Tên</th>
+                        <th>Email</th>
+                        <th>Lớp</th>
+                        <th>Hành Động</th>
+                    </tr>
+                </thead>
+                <tbody id="studentList">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // Thay bằng Endpoint MockAPI thực tế của bạn
+            const API_URL = "https://66543b59303d58d601d3xxxx.mockapi.io/students";
+
+            // ==========================================
+            // 1. HÀM ĐỌC DỮ LIỆU (GET - READ)
+            // ==========================================
+            function loadData() {
+                $.ajax({
+                    url: API_URL,
+                    type: "GET",
+                    beforeSend: function() { $("#loading").show(); },
+                    success: function(data) {
+                        let rows = "";
+                        if (data.length === 0) {
+                            rows = `<tr><td colspan="5" style="text-align:center;">Chưa có dữ liệu.</td></tr>`;
+                        } else {
+                            $.each(data, function(index, item) {
+                                rows += `
+                                    <tr class="data-row">
+                                        <td>${item.id}</td>
+                                        <td class="search-name">${item.name}</td>
+                                        <td>${item.email}</td>
+                                        <td>${item.class}</td>
+                                        <td>
+                                            <button class="btn-edit" 
+                                                data-id="${item.id}" 
+                                                data-name="${item.name}" 
+                                                data-email="${item.email}" 
+                                                data-class="${item.class}">Sửa</button>
+                                            <button class="btn-delete" data-id="${item.id}">Xóa</button>
+                                        </td>
+                                    </tr>
+                                `;
+                            });
+                        }
+                        $("#studentList").html(rows);
+                    },
+                    error: function() { alert("Lỗi tải dữ liệu!"); },
+                    complete: function() { $("#loading").hide(); }
+                });
+            }
+
+            $("#crudForm").on("submit", function(e) {
+                e.preventDefault();
+                let studentData = {
+                    name: $("#name").val().trim(),
+                    email: $("#email").val().trim(),
+                    class: $("#className").val().trim()
+                };
+
+                let id = $("#studentId").val(); 
+                
+                let ajaxType = "";
+                let ajaxUrl = "";
+
+                if (id === "") {
+                    ajaxType = "POST";
+                    ajaxUrl = API_URL;
+                } else {
+                    ajaxType = "PUT";
+                    ajaxUrl = API_URL + "/" + id;
+                }
+
+                $.ajax({
+                    url: ajaxUrl,
+                    type: ajaxType,
+                    contentType: "application/json",
+                    data: JSON.stringify(studentData),
+                    beforeSend: function() { $("#btnSave").prop("disabled", true).text("Đang lưu..."); },
+                    success: function() {
+                        resetForm(); 
+                        loadData();  
+                        alert(id === "" ? "Thêm mới thành công!" : "Cập nhật thành công!");
+                    },
+                    error: function() { alert("Đã xảy ra lỗi khi lưu dữ liệu."); },
+                    complete: function() { $("#btnSave").prop("disabled", false).text("Lưu Dữ Liệu"); }
+                });
+            });
+
+            $("#studentList").on("click", ".btn-edit", function() {
+                let id = $(this).data("id");
+                let name = $(this).data("name");
+                let email = $(this).data("email");
+                let className = $(this).data("class");
+                $("#studentId").val(id);
+                $("#name").val(name);
+                $("#email").val(email);
+                $("#className").val(className);
+                $("#formTitle").text("Cập Nhật Sinh Viên #" + id);
+                $("#btnSave").text("Cập Nhật Dữ Liệu");
+                $("#name").focus(); 
+            });
+            $("#studentList").on("click", ".btn-delete", function() {
+                let id = $(this).data("id");
+                
+                if (confirm("Bạn có chắc chắn muốn xóa bản ghi #" + id + " không?")) {
+                    $.ajax({
+                        url: API_URL + "/" + id,
+                        type: "DELETE",
+                        beforeSend: function() { $("#loading").show(); },
+                        success: function() {
+                            loadData(); 
+                        },
+                        error: function() { alert("Lỗi khi xóa dữ liệu."); },
+                        complete: function() { $("#loading").hide(); }
+                    });
+                }
+            });
+
+            function resetForm() {
+                $("#crudForm")[0].reset();
+                $("#studentId").val("");
+                $("#formTitle").text("Thêm Mới Sinh Viên");
+                $("#btnSave").text("Lưu Dữ Liệu");
+            }
+
+            $("#btnCancel").click(function() {
+                resetForm();
+            });
+
+            $("#txtSearch").on("keyup", function() {
+                let keyword = $(this).val().toLowerCase();
+                $("#studentList .data-row").each(function() {
+                    let name = $(this).find(".search-name").text().toLowerCase();
+                    if (name.indexOf(keyword) > -1) {
+                        $(this).show();
+                    } else {
+                        $(this).hide();
+                    }
+                });
+            });
+            loadData();
+        });
+    </script>
+</body>
+</html>

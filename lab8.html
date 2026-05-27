@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 08 - Bộ Đếm Tương Tác</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #e9ecef; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+        .counter-box {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 350px;
+        }
+        h2 { margin-top: 0; color: #495057; font-size: 24px;}
+        
+        .number-display {
+            font-size: 80px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #343a40; 
+            transition: color 0.3s ease, transform 0.1s ease;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: white;
+        }
+        
+        button:active { transform: scale(0.95); } 
+
+        .btn-decrease { background-color: #dc3545; }
+        .btn-decrease:hover { background-color: #c82333; }
+        
+        .btn-reset { background-color: #6c757d; }
+        .btn-reset:hover { background-color: #5a6268; }
+        
+        .btn-increase { background-color: #28a745; }
+        .btn-increase:hover { background-color: #218838; }
+
+        .btn-step { background-color: #17a2b8; font-size: 16px; padding: 10px 15px;}
+        .btn-step:hover { background-color: #138496; }
+
+    </style>
+</head>
+<body>
+
+    <div class="counter-box">
+        <h2>Bộ Đếm (Counter)</h2>
+        
+        <div class="number-display" id="giaTriDem">0</div>
+        
+        <div class="controls">
+            <button class="btn-decrease" id="btnGiam">-1</button>
+            <button class="btn-reset" id="btnDatLai">Reset</button>
+            <button class="btn-increase" id="btnTang">+1</button>
+        </div>
+
+        <div class="controls">
+            <button class="btn-step" id="btnGiam5">-5</button>
+            <button class="btn-step" id="btnTang5">+5</button>
+        </div>
+    </div>
+
+    <script>
+        let soDem = 0;
+        const theHienThi = document.getElementById("giaTriDem");
+        function renderGiaoDien() {
+            theHienThi.innerText = soDem;
+            if (soDem > 0) {
+                theHienThi.style.color = "#28a745"; 
+            } else if (soDem < 0) {
+                theHienThi.style.color = "#dc3545"; 
+            } else {
+                theHienThi.style.color = "#343a40"; 
+            }
+        }
+        document.getElementById("btnTang").addEventListener("click", function() {
+            soDem++;         
+            renderGiaoDien(); 
+        });
+
+        document.getElementById("btnGiam").addEventListener("click", function() {
+            soDem--;
+            renderGiaoDien();
+        });
+
+        document.getElementById("btnDatLai").addEventListener("click", function() {
+            soDem = 0;
+            renderGiaoDien();
+        });
+        document.getElementById("btnTang5").addEventListener("click", function() {
+            soDem += 5;
+            renderGiaoDien();
+        });
+
+        document.getElementById("btnGiam5").addEventListener("click", function() {
+            soDem -= 5;
+            renderGiaoDien();
+        });
+        renderGiaoDien();
+
+    </script>
+</body>
+</html>

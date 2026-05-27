@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 19 - Tải Dữ Liệu Bằng Ajax</title>
+    
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; padding: 20px; display: flex; justify-content: center; }
+        .container { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 700px; }
+        h2 { text-align: center; color: #333; margin-top: 0; margin-bottom: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #007bff; color: white; }
+        tr:hover { background-color: #f1f3f5; }
+        
+        /* CSS cho phần thông báo trạng thái */
+        #loading-message { 
+            text-align: center; font-style: italic; color: #17a2b8; font-weight: bold; 
+            padding: 20px; display: none; 
+        }
+        #error-message { 
+            text-align: center; color: #dc3545; font-weight: bold; 
+            padding: 20px; background-color: #f8d7da; border-radius: 5px; display: none; 
+        }
+        
+        button.btn-reload {
+            display: block; width: 100%; padding: 10px; background-color: #28a745;
+            color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;
+            margin-bottom: 15px;
+        }
+        button.btn-reload:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Danh Sách Sinh Viên (jQuery Ajax)</h2>
+        
+        <button class="btn-reload" id="btnTaiLai">🔄 Tải Lại Dữ Liệu</button>
+
+        <div id="loading-message">⏳ Đang tải dữ liệu từ máy chủ, vui lòng đợi...</div>
+        <div id="error-message">❌ Lỗi: Không thể kết nối đến máy chủ API!</div>
+
+        <table id="bangDuLieu">
+            <thead>
+                <tr>
+                    <th>Mã SV (ID)</th>
+                    <th>Họ và Tên</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody id="danhSachSinhVien">
+                </tbody>
+        </table>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            const API_URL = "https://66543b59303d58d601d3xxxx.mockapi.io/students";
+
+            function loadData() {
+                $.ajax({
+                    url: API_URL,
+                    type: "GET",            
+                    dataType: "json",       
+                 
+                    beforeSend: function() {
+                        $("#error-message").hide(); 
+                        $("#bangDuLieu").hide();    
+                        $("#loading-message").fadeIn(); 
+                    },
+                    success: function(data) {
+                        $("#danhSachSinhVien").empty();
+                        if(data.length === 0) {
+                            $("#danhSachSinhVien").append(`<tr><td colspan="3" style="text-align:center;">Không có dữ liệu sinh viên nào.</td></tr>`);
+                        } else {
+                            let rowsHtml = "";
+                            $.each(data, function(index, student) {
+                                rowsHtml += `
+                                    <tr>
+                                        <td><b>${student.id}</b></td>
+                                        <td>${student.name}</td>
+                                        <td>${student.email}</td>
+                                    </tr>
+                                `;
+                            });
+                            $("#danhSachSinhVien").append(rowsHtml);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.log("Chi tiết lỗi:", error);
+                        $("#error-message").fadeIn(); 
+                    },
+                    complete: function() {
+                        $("#loading-message").hide(); 
+                 
+                        if ($("#error-message").is(":hidden")) {
+                            $("#bangDuLieu").fadeIn();
+                        }
+                    }
+                });
+            }
+            loadData();
+            $("#btnTaiLai").click(function() {
+                loadData();
+            });
+
+        });
+    </script>
+</body>
+</html>

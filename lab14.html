@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 14 - Hiệu Ứng jQuery</title>
+    
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background-color: #f8f9fa; text-align: center; }
+        .container { max-width: 650px; margin: 0 auto; }
+        
+        .btn-group { 
+            display: flex; flex-wrap: wrap; justify-content: center; 
+            gap: 10px; margin-bottom: 25px; 
+        }
+        button { 
+            padding: 10px 15px; border: none; border-radius: 5px; 
+            cursor: pointer; font-weight: bold; color: #fff; font-size: 14px;
+        }
+        button:hover { opacity: 0.8; }
+        
+        .btn-fade { background-color: #007bff; }
+        .btn-slide { background-color: #28a745; }
+        .btn-toggle { background-color: #17a2b8; }
+        .btn-chain { background-color: #6f42c1; box-shadow: 0 0 8px rgba(111,66,193,0.5); }
+        #notificationCard {
+            background-color: #fff;
+            border-left: 5px solid #007bff;
+            padding: 20px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: left;
+            margin: 0 auto;
+        }
+        
+        #notificationCard h3 { margin-top: 0; color: #333; }
+        #notificationCard p { color: #555; line-height: 1.5; margin-bottom: 0; }
+        .highlight-mode {
+            background-color: #fff3cd !important;
+            border-left-color: #ffc107 !important;
+            color: #856404 !important;
+        }
+        .highlight-mode h3 { color: #856404 !important; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Lab 14: Hiệu Ứng Giao Diện (Animations)</h2>
+        
+        <div class="btn-group">
+            <button class="btn-fade" id="btnFadeOut">Mờ dần (Fade Out)</button>
+            <button class="btn-fade" id="btnFadeIn">Hiện dần (Fade In)</button>
+            
+            <button class="btn-slide" id="btnSlideUp">Trượt lên (Slide Up)</button>
+            <button class="btn-slide" id="btnSlideDown">Trượt xuống (Slide Down)</button>
+            
+            <button class="btn-toggle" id="btnSlideToggle">Trượt Tự Động (Slide Toggle)</button>
+            
+            <button class="btn-chain" id="btnChain">Hiệu ứng liên hoàn & Highlight</button>
+        </div>
+
+        <div id="notificationCard">
+            <h3>Thông báo hệ thống</h3>
+            <p>Khối nội dung này đang được sử dụng để kiểm thử các hiệu ứng jQuery. Hãy bấm các nút bên trên để xem sự thay đổi về mặt thị giác. Điều chỉnh tốc độ (speed) hợp lý sẽ giúp UX tốt hơn.</p>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $("#btnFadeOut").click(function() {
+                $("#notificationCard").fadeOut("slow"); 
+            });
+            
+            $("#btnFadeIn").click(function() {
+                $("#notificationCard").fadeIn(400); 
+            });
+            $("#btnSlideUp").click(function() {
+                $("#notificationCard").slideUp(500); 
+            });
+            
+            $("#btnSlideDown").click(function() {
+                $("#notificationCard").slideDown("fast"); 
+            });
+            $("#btnSlideToggle").click(function() {
+                $("#notificationCard").slideToggle(); 
+            });
+            $("#btnChain").click(function() {
+                $("#notificationCard")
+                    .slideUp(500)                        
+                    .delay(300)                           
+                    .fadeIn(800)                         
+                    .toggleClass("highlight-mode");      
+            });
+        });
+    </script>
+</body>
+</html>

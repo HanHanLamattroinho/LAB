@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 07 - Thao tác DOM</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            margin-top: 50px; 
+            background-color: #f0f2f5; 
+            transition: background-color 0.4s ease;
+        }
+        .card { 
+            background-color: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 350px;
+            transition: all 0.4s ease;
+        }
+        img { 
+            width: 150px; 
+            height: 150px; 
+            border-radius: 50%; 
+            margin: 15px 0;
+            object-fit: cover;
+        }
+        button { 
+            padding: 10px 15px; 
+            margin: 5px; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .btn-change { background-color: #34495e; color: white; }
+        .btn-change:hover { background-color: #2c3e50; }
+        .btn-reset { background-color: #e74c3c; color: white; }
+        .btn-reset:hover { background-color: #c0392b; }
+        .dark-mode {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            box-shadow: 0 4px 15px rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="khungNoiDung">
+        <h2 id="tieuDe">Trạng thái: Ban Ngày</h2>
+        
+        <img id="hinhAnh" src="https://placehold.co/200x200/FFD700/FFF?text=Sun" alt="Mặt Trời">
+        
+        <p id="moTa">Mặt trời đang chiếu sáng. Hãy bắt đầu một ngày làm việc thật năng suất!</p>
+        
+        <button class="btn-change" onclick="chuyenCheDo()">Chuyển sang Ban Đêm</button>
+        <button class="btn-reset" onclick="khoiPhuc()">Khôi phục Ban Ngày</button>
+    </div>
+
+    <script>
+        const khungThe = document.querySelector('.card');
+        const bodyTag = document.querySelector('body');
+        const theTieuDe = document.getElementById('tieuDe');
+        const theHinhAnh = document.getElementById('hinhAnh');
+        const theMoTa = document.getElementById('moTa');
+
+        function chuyenCheDo() {
+            theTieuDe.innerText = "Trạng thái: Ban Đêm";
+            theMoTa.textContent = "Trời đã tối rồi. Hãy thư giãn và chuẩn bị đi ngủ nhé!";
+            theHinhAnh.src = "https://placehold.co/200x200/34495e/FFF?text=Moon";
+            khungThe.classList.add('dark-mode');
+            bodyTag.style.backgroundColor = "#1a252f"; 
+        }
+        function khoiPhuc() {
+            theTieuDe.innerText = "Trạng thái: Ban Ngày";
+            theMoTa.textContent = "Mặt trời đang chiếu sáng. Hãy bắt đầu một ngày làm việc thật năng suất!";
+            theHinhAnh.src = "https://placehold.co/200x200/FFD700/FFF?text=Sun";
+            khungThe.classList.remove('dark-mode');
+            bodyTag.style.backgroundColor = "#f0f2f5"; 
+        }
+    </script>
+
+</body>
+</html>

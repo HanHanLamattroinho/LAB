@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 04 - Xử Lý Điểm Sinh Viên</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin-top: 30px; background-color: #f8f9fa; }
+        .container { 
+            max-width: 550px; 
+            margin: auto; 
+            padding: 20px; 
+            background-color: #fff; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 { text-align: center; color: #333; }
+        .box { 
+            margin-top: 15px; 
+            padding: 15px; 
+            background-color: #e9ecef; 
+            border-radius: 5px; 
+        }
+        .form-group { margin-top: 15px; display: flex; gap: 10px; }
+        input[type="number"] { 
+            flex: 1; 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+        }
+        button { 
+            padding: 10px 15px; 
+            background-color: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-weight: bold;
+        }
+        button:hover { background-color: #0056b3; }
+        .btn-calc { background-color: #28a745; width: 100%; margin-top: 15px;}
+        .btn-calc:hover { background-color: #218838; }
+        .result-line { margin-bottom: 8px; font-size: 16px; }
+        .highlight { font-weight: bold; color: #d32f2f; }
+        .array-display { font-size: 18px; font-weight: bold; color: #0056b3; letter-spacing: 1px; margin-top: 5px;}
+        .checkbox-group { margin-top: 15px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Quản Lý Điểm Học Phần</h2>
+        
+        <div class="box">
+            <div class="result-line">Danh sách điểm hiện tại:</div>
+            <div class="array-display" id="hienThiMang"></div>
+        </div>
+
+        <div class="form-group">
+            <input type="number" id="diemMoi" placeholder="Nhập điểm mới (0 - 10)" step="0.1" min="0" max="10">
+            <button onclick="themDiem()">Thêm Điểm</button>
+        </div>
+
+        <label class="checkbox-group">
+            <input type="checkbox" id="loaiBoDiemThap"> 
+            <b>Loại bỏ 1 điểm thấp nhất trước khi tính</b>
+        </label>
+
+        <button class="btn-calc" onclick="tinhToanKetQua()">Tính Tổng, Trung Bình & Phân Loại</button>
+
+        <div class="box" id="khuVucKetQua" style="display: none; background-color: #d4edda; border-left: 5px solid #28a745;">
+            <div class="result-line" id="outMangDaXuLy" style="font-style: italic; margin-bottom: 15px;"></div>
+            <div class="result-line">Tổng điểm: <span id="outTongDiem" class="highlight"></span></div>
+            <div class="result-line">Điểm trung bình: <span id="outTrungBinh" class="highlight"></span></div>
+            <div class="result-line">Xếp loại học lực: <span id="outXepLoai" class="highlight" style="color: #007bff;"></span></div>
+        </div>
+    </div>
+
+    <script>
+        let danhSachDiem = [6.5, 7.0, 8.5, 5.0, 9.0];
+
+        function capNhatGiaoDienMang() {
+            document.getElementById("hienThiMang").innerText = "[ " + danhSachDiem.join(", ") + " ]";
+        }
+  
+        window.onload = capNhatGiaoDienMang;
+
+        function themDiem() {
+            let inputVal = document.getElementById("diemMoi").value;
+            let diem = Number(inputVal);
+
+            if (inputVal === "" || isNaN(diem) || diem < 0 || diem > 10) {
+                alert("Vui lòng nhập điểm hợp lệ từ 0 đến 10!");
+                return;
+            }
+
+            danhSachDiem.push(diem); 
+            capNhatGiaoDienMang(); 
+            document.getElementById("diemMoi").value = ""; 
+            document.getElementById("khuVucKetQua").style.display = "none"; 
+        }
+
+        function tinhToanKetQua() {
+            if (danhSachDiem.length === 0) {
+                alert("Danh sách điểm đang trống!");
+                return;
+            }
+
+            let mangTinhToan = [...danhSachDiem];
+            let thongBao = "Dữ liệu được dùng để tính: [ " + mangTinhToan.join(", ") + " ]";
+
+            let checkLoaiBo = document.getElementById("loaiBoDiemThap").checked;
+            
+            if (checkLoaiBo && mangTinhToan.length > 1) {
+                let diemThapNhat = Math.min(...mangTinhToan); 
+                let viTri = mangTinhToan.indexOf(diemThapNhat); 
+                mangTinhToan.splice(viTri, 1); 
+                
+                thongBao = "Đã bỏ điểm thấp nhất (" + diemThapNhat + "). Dữ liệu tính: [ " + mangTinhToan.join(", ") + " ]";
+            }
+
+            let tongDiem = 0;
+            for (let i = 0; i < mangTinhToan.length; i++) {
+                tongDiem += mangTinhToan[i];
+            }
+
+            let diemTrungBinh = tongDiem / mangTinhToan.length;
+
+            let xepLoai = "";
+            if (diemTrungBinh < 5.0) {
+                xepLoai = "Yếu";
+            } else if (diemTrungBinh >= 5.0 && diemTrungBinh < 7.0) {
+                xepLoai = "Trung bình";
+            } else if (diemTrungBinh >= 7.0 && diemTrungBinh < 8.0) {
+                xepLoai = "Khá";
+            } else if (diemTrungBinh >= 8.0 && diemTrungBinh < 9.0) {
+                xepLoai = "Giỏi";
+            } else {
+                xepLoai = "Xuất sắc";
+            }
+
+            document.getElementById("outMangDaXuLy").innerText = thongBao;
+            document.getElementById("outTongDiem").innerText = tongDiem.toFixed(1);
+            document.getElementById("outTrungBinh").innerText = diemTrungBinh.toFixed(2);
+            document.getElementById("outXepLoai").innerText = xepLoai;
+
+            document.getElementById("khuVucKetQua").style.display = "block";
+        }
+    </script>
+</body>
+</html>

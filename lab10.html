@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 10 - Fetch API</title>
+    <style>
+        .user-card { border: 1px solid #ddd; padding: 10px; margin: 10px; border-radius: 8px; width: 250px; }
+        .loading { font-style: italic; color: blue; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+
+    <h2>Danh sách người dùng từ MockAPI</h2>
+    <div id="status"></div>
+    <div id="userList" style="display: flex; flex-wrap: wrap;"></div>
+
+    <script>
+        const API_URL = 'https://69fae91488a7af0ecca7ee8a.mockapi.io/:321';
+
+        async function fetchUsers() {
+            const status = document.getElementById('status');
+            const list = document.getElementById('userList');
+            status.innerHTML = '<p class="loading">Đang tải dữ liệu...</p>';
+            
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('Không thể kết nối đến server!');
+                
+                const data = await response.json();
+                status.innerHTML = ''; 
+                data.forEach(user => {
+                    list.innerHTML += `
+                        <div class="user-card">
+                            <img src="${user.avatar}" width="50">
+                            <h3>${user.name}</h3>
+                            <p>${user.email}</p>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                status.innerHTML = `<p class="error">Lỗi: ${error.message}</p>`;
+            }
+        }
+        fetchUsers();
+    </script>
+</body>
+</html>

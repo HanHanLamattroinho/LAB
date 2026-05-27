@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 05 - Quản Lý Sản Phẩm</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin-top: 20px; background-color: #f4f7f6; }
+        .container { 
+            max-width: 700px; 
+            margin: auto; 
+            padding: 20px; 
+            background-color: #fff; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h2, h3 { text-align: center; color: #333; }
+        .control-group { 
+            display: flex; gap: 10px; margin-bottom: 15px; 
+            background: #e9ecef; padding: 10px; border-radius: 5px;
+        }
+        input, select { 
+            padding: 8px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            flex: 1;
+        }
+        button { 
+            padding: 8px 15px; 
+            background-color: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-weight: bold;
+        }
+        button:hover { background-color: #0056b3; }
+        .btn-warning { background-color: #ffc107; color: #333; }
+        .btn-warning:hover { background-color: #e0a800; }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 15px; 
+        }
+        th, td { 
+            border: 1px solid #ddd; 
+            padding: 10px; 
+            text-align: center; 
+        }
+        th { background-color: #28a745; color: white; }
+        .tong-ton-kho {
+            margin-top: 15px;
+            font-size: 18px;
+            text-align: right;
+            font-weight: bold;
+            color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Quản Lý Danh Sách Sản Phẩm</h2>
+
+        <div class="control-group">
+            <input type="text" id="txtTimKiem" placeholder="Nhập tên sản phẩm cần tìm...">
+            <button onclick="timKiemTheoTen()">🔍 Tìm kiếm (Find)</button>
+            <button class="btn-warning" onclick="hienThiToanBo()">🔄 Đặt lại</button>
+        </div>
+
+        <div class="control-group">
+            <input type="number" id="giaMin" placeholder="Giá từ...">
+            <input type="number" id="giaMax" placeholder="Đến giá...">
+            <button onclick="locTheoGia()">⚡ Lọc theo giá (Filter)</button>
+            
+            <select id="sapXepGia" onchange="sapXepSanPham()">
+                <option value="none">-- Sắp xếp --</option>
+                <option value="asc">Giá tăng dần</option>
+                <option value="desc">Giá giảm dần</option>
+            </select>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Tên Sản Phẩm</th>
+                    <th>Đơn Giá</th>
+                    <th>Số Lượng Tồn</th>
+                </tr>
+            </thead>
+            <tbody id="tbodySanPham">
+                </tbody>
+        </table>
+
+        <div class="tong-ton-kho" id="hienThiTongKho"></div>
+    </div>
+
+    <script>
+        let danhSachSanPham = [
+            { id: 1, ten: "Laptop Dell Vostro", gia: 15000000, soLuong: 5 },
+            { id: 2, ten: "Chuột không dây Logitech", gia: 350000, soLuong: 50 },
+            { id: 3, ten: "Bàn phím cơ DareU", gia: 800000, soLuong: 20 },
+            { id: 4, ten: "Màn hình LG 24 inch", gia: 3200000, soLuong: 10 },
+            { id: 5, ten: "Tai nghe Sony", gia: 1200000, soLuong: 15 }
+        ];
+
+        function formatVND(soTien) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(soTien);
+        }
+
+        function renderDanhSach(mangDuLieu) {
+            let tbody = document.getElementById("tbodySanPham");
+            
+            if (mangDuLieu.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="color: red; font-style: italic;">Không tìm thấy sản phẩm nào!</td></tr>`;
+                tinhTongTonKho(mangDuLieu);
+                return;
+            }
+
+            let htmlRows = mangDuLieu.map((sp, index) => {
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td style="text-align: left; font-weight: bold;">${sp.ten}</td>
+                        <td>${formatVND(sp.gia)}</td>
+                        <td>${sp.soLuong}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = htmlRows.join('');
+     
+            tinhTongTonKho(mangDuLieu);
+        }
+
+        function hienThiToanBo() {
+            document.getElementById("txtTimKiem").value = "";
+            document.getElementById("giaMin").value = "";
+            document.getElementById("giaMax").value = "";
+            document.getElementById("sapXepGia").value = "none";
+            renderDanhSach(danhSachSanPham);
+        }
+        window.onload = hienThiToanBo;
+
+        function timKiemTheoTen() {
+            let tuKhoa = document.getElementById("txtTimKiem").value.trim().toLowerCase();
+            if (tuKhoa === "") {
+                hienThiToanBo();
+                return;
+            }
+
+            let ketQua = danhSachSanPham.find(sp => sp.ten.toLowerCase().includes(tuKhoa));
+     
+            if (ketQua) {
+                renderDanhSach([ketQua]); 
+            } else {
+                renderDanhSach([]); 
+            }
+        }
+
+        function locTheoGia() {
+            let minInput = document.getElementById("giaMin").value;
+            let maxInput = document.getElementById("giaMax").value;
+           
+            let min = minInput === "" ? 0 : Number(minInput);
+            let max = maxInput === "" ? Infinity : Number(maxInput);
+
+            let mangDaLoc = danhSachSanPham.filter(sp => sp.gia >= min && sp.gia <= max);
+            renderDanhSach(mangDaLoc);
+        }
+
+        function sapXepSanPham() {
+            let kieuSapXep = document.getElementById("sapXepGia").value;
+         
+            let mangSapXep = [...danhSachSanPham]; 
+
+            if (kieuSapXep === "asc") {
+                mangSapXep.sort((a, b) => a.gia - b.gia); 
+            } else if (kieuSapXep === "desc") {
+                mangSapXep.sort((a, b) => b.gia - a.gia); 
+            }
+
+            renderDanhSach(mangSapXep);
+        }
+
+        function tinhTongTonKho(mangDuLieu) {
+            let tongGiaTri = mangDuLieu.reduce((tong, sp) => {
+                return tong + (sp.gia * sp.soLuong);
+            }, 0);
+
+            document.getElementById("hienThiTongKho").innerText = "Tổng giá trị tồn kho: " + formatVND(tongGiaTri);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Lab 13 - jQuery Ẩn/Hiện Nội Dung</title>
+    
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <style>
+        body { font-family: Arial, sans-serif; padding: 30px; background-color: #f4f7f6; display: flex; justify-content: center; }
+        .container { 
+            max-width: 550px; background: white; padding: 25px; 
+            border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; 
+        }
+        #boxNoiDung { 
+            background-color: #007bff; color: white; padding: 40px 20px; 
+            margin: 20px 0; border-radius: 8px; font-size: 18px; font-weight: bold;
+        }
+        .btn-group { margin-bottom: 20px; }
+        button { 
+            padding: 10px 15px; margin: 5px; cursor: pointer; border: none; 
+            border-radius: 5px; font-weight: bold; color: white; font-size: 14px;
+        }
+        button:hover { opacity: 0.8; }
+        .btn-hide { background-color: #dc3545; }
+        .btn-show { background-color: #28a745; }
+        .btn-toggle { background-color: #ffc107; color: #333; }
+        .btn-check { background-color: #17a2b8; }
+        #trangThai { font-style: italic; color: #666; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Lab 13: Thao tác DOM với jQuery</h2>
+
+        <div class="btn-group">
+            <button class="btn-hide" id="btnAn">Ẩn nội dung</button>
+            <button class="btn-show" id="btnHien">Hiện nội dung</button>
+            <button class="btn-toggle" id="btnChuyenDoi">Toggle (Đang hiện)</button>
+        </div>
+        
+        <button class="btn-check" id="btnKiemTra">Kiểm tra trạng thái bằng Alert</button>
+
+        <div id="boxNoiDung">
+            Khối nội dung này đang hiển thị. Hãy thao tác các nút bên trên!
+        </div>
+
+        <div id="trangThai">Trạng thái: Khối nội dung ĐANG HIỂN THỊ</div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            function capNhatTrangThai() {
+                if ($("#boxNoiDung").is(":visible")) {
+                    $("#trangThai").text("Trạng thái: Khối nội dung ĐANG HIỂN THỊ");
+                    $("#btnChuyenDoi").text("Toggle (Ẩn đi)");
+                } else {
+                    $("#trangThai").text("Trạng thái: Khối nội dung ĐÃ BỊ ẨN");
+                    $("#btnChuyenDoi").text("Toggle (Hiện ra)");
+                }
+            }
+            $("#btnAn").click(function() {
+                $("#boxNoiDung").hide(); 
+                capNhatTrangThai();
+            });
+
+            $("#btnHien").click(function() {
+                $("#boxNoiDung").show(); 
+                capNhatTrangThai();
+            });
+
+            $("#btnChuyenDoi").click(function() {
+                $("#boxNoiDung").toggle();
+                capNhatTrangThai();
+            });
+
+            $("#btnKiemTra").click(function() {
+                if ($("#boxNoiDung").is(":visible")) {
+                    alert("THÔNG BÁO: Khối nội dung vẫn đang hiển thị trên màn hình!");
+                } else {
+                    alert("THÔNG BÁO: Khối nội dung đã bị ẩn đi mất rồi!");
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>
